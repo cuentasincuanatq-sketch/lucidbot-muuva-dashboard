@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LucidBot Dashboard — MUUVA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --purple: #7C3AED;
+    --purple-dark: #5B21B6;
+    --purple-light: #EDE6FB;
+    --bg: #F6F5FA;
+    --card: #FFFFFF;
+    --text: #1F1B2E;
+    --text-soft: #6B6478;
+    --border: #E5E1ED;
+    --green: #16A34A;
+    --orange: #F59E0B;
+    --red: #DC2626;
+    --blue: #2563EB;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(31, 27, 46, 0.06), 0 1px 2px rgba(31, 27, 46, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  /* ---------- TOPBAR ---------- */
+  .topbar {
+    background: linear-gradient(120deg, #2C1B47 0%, #4C1D95 55%, #7C3AED 100%);
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .topbar .subtitle {
+    font-size: 12.5px;
+    opacity: 0.75;
+    margin-top: 2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .date-filter {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: white;
+  }
+
+  .date-filter input[type="date"] {
+    background: transparent;
+    border: none;
+    color: white;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+  }
+
+  .date-filter input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+
+  .refresh-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    border-radius: 10px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Sora', sans-serif;
+    transition: background 0.15s;
+  }
+  .refresh-btn:hover { background: rgba(255,255,255,0.28); }
+
+  /* ---------- NAV TABS ---------- */
+  .nav-tabs {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 14px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-soft);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+
+  .nav-tab:hover { color: var(--purple-dark); }
+
+  .nav-tab.active {
+    color: var(--purple);
+    border-bottom-color: var(--purple);
+  }
+
+  /* ---------- LAYOUT ---------- */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 24px 28px 60px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 28px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ---------- KPI CARDS ---------- */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    border-top: 3px solid var(--purple);
+    position: relative;
+  }
+
+  .kpi-card.green { border-top-color: var(--green); }
+  .kpi-card.orange { border-top-color: var(--orange); }
+  .kpi-card.blue { border-top-color: var(--blue); }
+  .kpi-card.red { border-top-color: var(--red); }
+
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--text-soft);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    margin-top: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-soft);
+    margin-top: 4px;
+  }
+
+  /* ---------- CARD / PANEL ---------- */
+  .panel {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .panel-header h3 {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- PIPELINE SELECTOR ---------- */
+  .pipeline-select {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .pipeline-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .pipeline-chip:hover { border-color: var(--purple); }
+
+  .pipeline-chip.active {
+    background: var(--purple);
+    color: white;
+  }
+
+  .pipeline-chip .count {
+    opacity: 0.75;
+    margin-left: 4px;
+  }
+
+  /* ---------- STAGE FUNNEL ---------- */
+  .stage-funnel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .stage-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .stage-name {
+    width: 130px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-soft);
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .stage-bar-track {
+    flex: 1;
+    background: var(--bg);
+    border-radius: 8px;
+    height: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stage-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple-dark), var(--purple));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    color: white;
+    font-size: 12.5px;
+    font-weight: 700;
+    transition: width 0.4s ease;
+    min-width: 36px;
+  }
+
+  /* ---------- TABLE ---------- */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 10px 12px;
+    color: var(--text-soft);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--card);
+  }
+
+  tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr {
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+
+  tbody tr:hover { background: var(--purple-light); }
+
+  .table-scroll {
+    max-height: 480px;
+    overflow-y: auto;
+    border-radius: 10px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .badge.open { background: #DBEAFE; color: #1D4ED8; }
+  .badge.closed { background: #DCFCE7; color: #15803D; }
+  .badge.lost { background: #FEE2E2; color: #B91C1C; }
+  .badge.medium { background: #FEF3C7; color: #B45309; }
+  .badge.high { background: #FEE2E2; color: #B91C1C; }
+  .badge.low { background: #E5E7EB; color: #4B5563; }
+
+  .phone-cell {
+    font-family: 'Sora', monospace;
+    color: var(--text-soft);
+  }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(31, 27, 46, 0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal-box {
+    background: white;
+    border-radius: 16px;
+    max-width: 480px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+    position: relative;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--text-soft);
+  }
+
+  .modal-loading {
+    text-align: center;
+    padding: 40px 0;
+    color: var(--text-soft);
+  }
+
+  .contact-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .contact-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--purple-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--purple-dark);
+    font-size: 20px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .contact-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .contact-name { font-size: 17px; font-weight: 700; }
+  .contact-phone { font-size: 13px; color: var(--text-soft); margin-top: 2px; }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .detail-item {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+
+  .detail-item .label {
+    font-size: 11px;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .detail-item .value {
+    font-size: 14px;
+    font-weight: 700;
+    margin-top: 3px;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .tag-pill {
+    background: var(--purple-light);
+    color: var(--purple-dark);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  /* ---------- LOADER / EMPTY ---------- */
+  .loader {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-soft);
+    font-size: 14px;
+  }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--purple-light);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    margin: 0 auto 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-soft);
+  }
+
+  .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+
+  .error-box {
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  .search-input {
+    width: 100%;
+    max-width: 280px;
+    padding: 9px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--purple); }
+
+  .config-banner {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    color: #92400E;
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    margin-bottom: 20px;
+    display: none;
+  }
+  .config-banner.show { display: block; }
+  .config-banner code {
+    background: rgba(0,0,0,0.06);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-badge">💬</div>
+    <div>
+      <h1>LucidBot Dashboard</h1>
+      <div class="subtitle">MUUVA — Pipelines, contactos y ecommerce</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="date-filter">
+      📅
+      <input type="date" id="dateFrom">
+      <span>—</span>
+      <input type="date" id="dateTo">
+    </div>
+    <button class="refresh-btn" onclick="loadAllData()">⟳ Actualizar</button>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="nav-tab active" data-view="resumen">Resumen</div>
+  <div class="nav-tab" data-view="pipelines">Pipelines</div>
+  <div class="nav-tab" data-view="contactos">Contactos</div>
+  <div class="nav-tab" data-view="ecommerce">Ecommerce</div>
+</div>
+
+<div class="container">
+
+  <div class="config-banner" id="configBanner">
+    ⚠️ Configura la URL de tu Apps Script en la variable <code>SCRIPT_URL</code> al inicio del archivo HTML para que el dashboard cargue datos reales.
+  </div>
+
+  <!-- ============ VISTA: RESUMEN ============ -->
+  <div class="view active" id="view-resumen">
+    <div class="kpi-grid" id="kpiResumen">
+      <div class="loader"><div class="spinner"></div>Cargando métricas…</div>
+    </div>
+
+    <div class="two-col" style="margin-top: 24px;">
+      <div class="panel">
+        <div class="panel-header"><h3>Oportunidades por pipeline</h3></div>
+        <canvas id="chartPipelines" height="260"></canvas>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h3>Distribución por prioridad</h3></div>
+        <canvas id="chartPriority" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VISTA: PIPELINES ============ -->
+  <div class="view" id="view-pipelines">
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Selecciona un pipeline</h3>
+        <input type="text" class="search-input" id="searchOpportunities" placeholder="Buscar por teléfono o ID…">
+      </div>
+      <div class="pipeline-select" id="pipelineChips"></div>
+
+      <div class="section-title" id="funnelTitle" style="margin-top:8px;">Embudo por etapa</div>
+      <div class="stage-funnel" id="stageFunnel"></div>
+
+      <div class="section-title">Oportunidades</div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Contacto</th>
+              <th>Etapa</th>
+              <th>Valor</th>
+              <th>Prioridad</th>
+              <th>Estado</th>
+              <th>Actualizado</th>
+            </tr>
+          </thead>
+          <tbody id="opportunitiesTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VISTA: CONTACTOS ============ -->
+  <div class="view" id="view-contactos">
+    <div class="kpi-grid" id="kpiContactos">
+      <div class="loader"><div class="spinner"></div>Cargando contactos…</div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div class="panel-header">
+        <h3>Contactos con oportunidades activas</h3>
+        <input type="text" class="search-input" id="searchContacts" placeholder="Buscar por teléfono…">
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Teléfono</th>
+              <th>Pipelines en los que aparece</th>
+              <th># Oportunidades</th>
+              <th>Valor total</th>
+            </tr>
+          </thead>
+          <tbody id="contactsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VISTA: ECOMMERCE ============ -->
+  <div class="view" id="view-ecommerce">
+    <div class="kpi-grid" id="kpiEcommerce">
+      <div class="loader"><div class="spinner"></div>Cargando datos de ecommerce…</div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <div class="panel-header">
+        <h3>Oportunidades en pipelines de pedidos</h3>
+      </div>
+      <p style="font-size:13px; color:var(--text-soft); margin-top:-6px;">
+        Incluye los pipelines "Estados de pedido", "Pedidos - Chat" y "Pedidos - Landing". Haz clic en una fila para ver el detalle del contacto y, si aplica, su pedido.
+      </p>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Contacto</th>
+              <th>Pipeline</th>
+              <th>Etapa</th>
+              <th>Valor</th>
+              <th>Estado</th>
+              <th>Actualizado</th>
+            </tr>
+          </thead>
+          <tbody id="ecommerceTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============ MODAL DE DETALLE ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+/* ======================================================
+   CONFIGURACIÓN — pega aquí la URL de tu Apps Script
+   ====================================================== */
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbznqnLJx1d0hcPcfXI1nrNSMm1h_uQOUEccFPtmn24dDaph_mCSZK7uo7sS4794Vf_2mA/exec';
+
+/* ====================================================== */
+
+let allOpportunities = [];
+let allOpportunitiesUnfiltered = [];
+let allPipelines = [];
+let dataLoaded = false;
+let chartPipelinesInstance = null;
+let chartPriorityInstance = null;
+
+const ORDER_PIPELINE_NAMES = ['Estados de pedido', 'Pedidos - Chat', 'Pedidos - Landing'];
+
+const STAGE_COLORS = ['#7C3AED', '#9333EA', '#A855F7', '#C084FC', '#DDD6FE', '#5B21B6'];
+
+// ---------- Navegación de tabs ----------
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+  });
+});
+
+// ---------- Fetch helper ----------
+async function callProxy(action, params = {}) {
+  if (!SCRIPT_URL || SCRIPT_URL.indexOf('PEGA_AQUI') !== -1) {
+    document.getElementById('configBanner').classList.add('show');
+    throw new Error('SCRIPT_URL no configurada');
+  }
+  const query = new URLSearchParams({ action, ...params }).toString();
+  const res = await fetch(SCRIPT_URL + '?' + query);
+  const json = await res.json();
+  if (json.error) throw new Error(json.error);
+  return json;
+}
+
+// ---------- Carga principal ----------
+async function loadAllData() {
+  try {
+    document.getElementById('configBanner').classList.remove('show');
+    const [pipelines, opportunities] = await Promise.all([
+      callProxy('pipelines'),
+      callProxy('all_opportunities')
+    ]);
+    allPipelines = pipelines;
+    allOpportunitiesUnfiltered = opportunities.filter(o => !o.error);
+    dataLoaded = true;
+
+    applyDateFilter();
+  } catch (err) {
+    showGlobalError(err.message);
+  }
+}
+
+function applyDateFilter() {
+  const fromVal = document.getElementById('dateFrom').value;
+  const toVal = document.getElementById('dateTo').value;
+
+  const fromDate = fromVal ? new Date(fromVal + 'T00:00:00') : null;
+  const toDate = toVal ? new Date(toVal + 'T23:59:59') : null;
+
+  allOpportunities = allOpportunitiesUnfiltered.filter(o => {
+    const d = new Date((o.updated_at || o.created_at || '').replace(' ', 'T'));
+    if (isNaN(d)) return true; // si no se puede parsear, no la excluimos
+    if (fromDate && d < fromDate) return false;
+    if (toDate && d > toDate) return false;
+    return true;
+  });
+
+  renderResumen();
+  activePipelineId = null;
+  renderPipelinesView();
+  renderContactosView();
+  renderEcommerceView();
+}
+
+function setDefaultDateRange() {
+  const today = new Date();
+  const firstOfPrevMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+
+  document.getElementById('dateTo').value = today.toISOString().split('T')[0];
+  document.getElementById('dateFrom').value = firstOfPrevMonth.toISOString().split('T')[0];
+}
+
+document.getElementById('dateFrom').addEventListener('change', applyDateFilter);
+document.getElementById('dateTo').addEventListener('change', applyDateFilter);
+
+function showGlobalError(msg) {
+  ['kpiResumen', 'kpiContactos', 'kpiEcommerce'].forEach(id => {
+    document.getElementById(id).innerHTML =
+      `<div class="error-box" style="grid-column: 1 / -1;">Error al cargar datos: ${msg}</div>`;
+  });
+}
+
+function fmtCOP(value) {
+  const n = parseFloat(value) || 0;
+  return '$' + n.toLocaleString('es-CO', { maximumFractionDigits: 0 });
+}
+
+function fmtNum(n) {
+  return n.toLocaleString('es-CO');
+}
+
+// ======================================================
+// RESUMEN
+// ======================================================
+function renderResumen() {
+  const total = allOpportunities.length;
+  const open = allOpportunities.filter(o => o.status === 'open').length;
+  const closed = allOpportunities.filter(o => o.status === 'closed' || o.status === 'won').length;
+  const totalValue = allOpportunities.reduce((sum, o) => sum + (parseFloat(o.value) || 0), 0);
+
+  document.getElementById('kpiResumen').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Total oportunidades</div>
+      <div class="kpi-value">${fmtNum(total)}</div>
+      <div class="kpi-sub">En ${allPipelines.length} pipelines</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Abiertas</div>
+      <div class="kpi-value">${fmtNum(open)}</div>
+      <div class="kpi-sub">${total ? ((open/total)*100).toFixed(0) : 0}% del total</div>
+    </div>
+    <div class="kpi-card green">
+      <div class="kpi-label">Cerradas / ganadas</div>
+      <div class="kpi-value">${fmtNum(closed)}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Valor total en pipeline</div>
+      <div class="kpi-value">${fmtCOP(totalValue)}</div>
+    </div>
+  `;
+
+  renderPipelineChart();
+  renderPriorityChart();
+}
+
+function renderPipelineChart() {
+  const counts = {};
+  allOpportunities.forEach(o => {
+    counts[o.pipeline_name] = (counts[o.pipeline_name] || 0) + 1;
+  });
+  const labels = Object.keys(counts);
+  const data = Object.values(counts);
+
+  if (chartPipelinesInstance) chartPipelinesInstance.destroy();
+
+  chartPipelinesInstance = new Chart(document.getElementById('chartPipelines'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: '#7C3AED',
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { beginAtZero: true, grid: { display: false } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderPriorityChart() {
+  const counts = { high: 0, medium: 0, low: 0 };
+  allOpportunities.forEach(o => {
+    const p = (o.priority || 'medium').toLowerCase();
+    if (counts[p] !== undefined) counts[p]++;
+  });
+
+  if (chartPriorityInstance) chartPriorityInstance.destroy();
+
+  chartPriorityInstance = new Chart(document.getElementById('chartPriority'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Alta', 'Media', 'Baja'],
+      datasets: [{
+        data: [counts.high, counts.medium, counts.low],
+        backgroundColor: ['#DC2626', '#F59E0B', '#9CA3AF'],
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom' } }
+    }
+  });
+}
+
+// ======================================================
+// PIPELINES
+// ======================================================
+let activePipelineId = null;
+
+function renderPipelinesView() {
+  const counts = {};
+  allOpportunities.forEach(o => {
+    counts[o.pipeline_id] = (counts[o.pipeline_id] || 0) + 1;
+  });
+
+  document.getElementById('pipelineChips').innerHTML = allPipelines.map(p => `
+    <div class="pipeline-chip ${p.id === activePipelineId ? 'active' : ''}" data-id="${p.id}">
+      ${p.name} <span class="count">${counts[p.id] || 0}</span>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.pipeline-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      activePipelineId = chip.dataset.id;
+      renderPipelinesView();
+      renderFunnelAndTable();
+    });
+  });
+
+  if (!activePipelineId && allPipelines.length) {
+    activePipelineId = allPipelines[0].id;
+    renderPipelinesView();
+  }
+  renderFunnelAndTable();
+}
+
+function renderFunnelAndTable() {
+  const opps = allOpportunities.filter(o => o.pipeline_id === activePipelineId);
+  const pipeline = allPipelines.find(p => p.id === activePipelineId);
+  document.getElementById('funnelTitle').textContent =
+    'Embudo — ' + (pipeline ? pipeline.name : '');
+
+  // Funnel por stage
+  const stageCounts = {};
+  opps.forEach(o => {
+    const stageName = o.stage ? o.stage.name : 'Sin etapa';
+    stageCounts[stageName] = (stageCounts[stageName] || 0) + 1;
+  });
+  const maxCount = Math.max(...Object.values(stageCounts), 1);
+
+  document.getElementById('stageFunnel').innerHTML = Object.entries(stageCounts).map(([name, count], i) => `
+    <div class="stage-row">
+      <div class="stage-name">${name}</div>
+      <div class="stage-bar-track">
+        <div class="stage-bar-fill" style="width:${(count/maxCount)*100}%; background: linear-gradient(90deg, ${STAGE_COLORS[i % STAGE_COLORS.length]}, ${STAGE_COLORS[(i+1) % STAGE_COLORS.length]});">
+          ${count}
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div class="empty-state"><div class="icon">📭</div>Sin oportunidades en este pipeline</div>';
+
+  renderOpportunitiesTable(opps);
+}
+
+function renderOpportunitiesTable(opps) {
+  const tbody = document.getElementById('opportunitiesTableBody');
+  if (!opps.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state">Sin oportunidades</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = opps.map(o => `
+    <tr onclick="openContactModal('${o.contact_id}')">
+      <td class="phone-cell">${o.contact_id}</td>
+      <td>${o.stage ? o.stage.name : '—'}</td>
+      <td>${fmtCOP(o.value)}</td>
+      <td><span class="badge ${o.priority}">${o.priority || '—'}</span></td>
+      <td><span class="badge ${o.status}">${o.status || '—'}</span></td>
+      <td>${formatDate(o.updated_at)}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('searchOpportunities').addEventListener('input', (e) => {
+  const term = e.target.value.trim();
+  const opps = allOpportunities.filter(o => o.pipeline_id === activePipelineId &&
+    (o.contact_id.includes(term) || o.id.includes(term)));
+  renderOpportunitiesTable(opps);
+});
+
+function formatDate(str) {
+  if (!str) return '—';
+  const d = new Date(str.replace(' ', 'T'));
+  if (isNaN(d)) return str;
+  return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+// ======================================================
+// CONTACTOS (derivados de oportunidades)
+// ======================================================
+function renderContactosView() {
+  const byContact = {};
+  allOpportunities.forEach(o => {
+    if (!byContact[o.contact_id]) {
+      byContact[o.contact_id] = { pipelines: new Set(), count: 0, value: 0 };
+    }
+    byContact[o.contact_id].pipelines.add(o.pipeline_name);
+    byContact[o.contact_id].count++;
+    byContact[o.contact_id].value += parseFloat(o.value) || 0;
+  });
+
+  const contactIds = Object.keys(byContact);
+  const totalValue = Object.values(byContact).reduce((s, c) => s + c.value, 0);
+
+  document.getElementById('kpiContactos').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Contactos con oportunidades</div>
+      <div class="kpi-value">${fmtNum(contactIds.length)}</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">Promedio de oportunidades / contacto</div>
+      <div class="kpi-value">${contactIds.length ? (allOpportunities.length / contactIds.length).toFixed(1) : 0}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Valor total asociado</div>
+      <div class="kpi-value">${fmtCOP(totalValue)}</div>
+    </div>
+  `;
+
+  renderContactsTable(byContact);
+}
+
+function renderContactsTable(byContact) {
+  const tbody = document.getElementById('contactsTableBody');
+  const entries = Object.entries(byContact).sort((a,b) => b[1].count - a[1].count);
+
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">Sin contactos</div></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = entries.map(([phone, data]) => `
+    <tr onclick="openContactModal('${phone}')">
+      <td class="phone-cell">${phone}</td>
+      <td>${[...data.pipelines].join(', ')}</td>
+      <td>${data.count}</td>
+      <td>${fmtCOP(data.value)}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('searchContacts').addEventListener('input', (e) => {
+  const term = e.target.value.trim();
+  const byContact = {};
+  allOpportunities.forEach(o => {
+    if (!o.contact_id.includes(term)) return;
+    if (!byContact[o.contact_id]) byContact[o.contact_id] = { pipelines: new Set(), count: 0, value: 0 };
+    byContact[o.contact_id].pipelines.add(o.pipeline_name);
+    byContact[o.contact_id].count++;
+    byContact[o.contact_id].value += parseFloat(o.value) || 0;
+  });
+  renderContactsTable(byContact);
+});
+
+// ======================================================
+// ECOMMERCE
+// ======================================================
+function renderEcommerceView() {
+  const ecommerceOpps = allOpportunities.filter(o => ORDER_PIPELINE_NAMES.includes(o.pipeline_name));
+  const totalValue = ecommerceOpps.reduce((s, o) => s + (parseFloat(o.value) || 0), 0);
+  const openCount = ecommerceOpps.filter(o => o.status === 'open').length;
+
+  document.getElementById('kpiEcommerce').innerHTML = `
+    <div class="kpi-card">
+      <div class="kpi-label">Oportunidades de pedido</div>
+      <div class="kpi-value">${fmtNum(ecommerceOpps.length)}</div>
+    </div>
+    <div class="kpi-card blue">
+      <div class="kpi-label">En proceso</div>
+      <div class="kpi-value">${fmtNum(openCount)}</div>
+    </div>
+    <div class="kpi-card orange">
+      <div class="kpi-label">Valor total</div>
+      <div class="kpi-value">${fmtCOP(totalValue)}</div>
+    </div>
+  `;
+
+  const tbody = document.getElementById('ecommerceTableBody');
+  if (!ecommerceOpps.length) {
+    tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><div class="icon">🛒</div>Sin oportunidades de pedido</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML = ecommerceOpps.map(o => `
+    <tr onclick="openContactModal('${o.contact_id}')">
+      <td class="phone-cell">${o.contact_id}</td>
+      <td>${o.pipeline_name}</td>
+      <td>${o.stage ? o.stage.name : '—'}</td>
+      <td>${fmtCOP(o.value)}</td>
+      <td><span class="badge ${o.status}">${o.status || '—'}</span></td>
+      <td>${formatDate(o.updated_at)}</td>
+    </tr>
+  `).join('');
+}
+
+// ======================================================
+// MODAL DE DETALLE DE CONTACTO (carga bajo demanda)
+// ======================================================
+async function openContactModal(contactId) {
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+  overlay.classList.add('active');
+  content.innerHTML = '<div class="modal-loading"><div class="spinner"></div>Cargando contacto…</div>';
+
+  try {
+    const c = await callProxy('contact', { contact_id: contactId });
+    const initials = ((c.first_name || '?')[0] || '') + ((c.last_name || '')[0] || '');
+
+    const tagsHtml = (c.tags || []).map(t => `<span class="tag-pill">${t.name}</span>`).join('');
+
+    content.innerHTML = `
+      <div class="contact-header">
+        <div class="contact-avatar">
+          ${c.profile_pic ? `<img src="${c.profile_pic}" onerror="this.parentElement.innerHTML='${initials}'">` : initials}
+        </div>
+        <div>
+          <div class="contact-name">${c.first_name || ''} ${c.last_name || ''}</div>
+          <div class="contact-phone">📱 ${contactId}</div>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="label">Última interacción</div>
+          <div class="value">${c.last_interaction ? formatDate(new Date(c.last_interaction * 1000).toISOString()) : '—'}</div>
+        </div>
+        <div class="detail-item">
+          <div class="label">Suscrito desde</div>
+          <div class="value">${c.subscribed_date ? formatDate(c.subscribed_date) : '—'}</div>
+        </div>
+      </div>
+
+      ${tagsHtml ? `<div class="label" style="font-size:11px; color:var(--text-soft); text-transform:uppercase; font-weight:600; margin-bottom:4px;">Etiquetas</div><div class="tag-list">${tagsHtml}</div>` : ''}
+    `;
+  } catch (err) {
+    content.innerHTML = `<div class="error-box">No se pudo cargar el contacto: ${err.message}</div>`;
+  }
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('active');
+}
+
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target.id === 'modalOverlay') closeModal();
+});
+
+// ---------- Init ----------
+setDefaultDateRange();
+loadAllData();
+</script>
+
+</body>
+</html>
